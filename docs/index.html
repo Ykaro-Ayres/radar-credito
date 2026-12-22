@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Radar do crédito</title>
+<meta name="claude:search" content="Dashboard interativo sobre inadimplência das famílias no Brasil com dados do Banco Central, desde 2015. Dá para trocar indicador e período, comparar modalidades de crédito, testar a defasagem da Selic e simular o valor em atraso. Visual em blocos de azul elétrico, preto, branco e verde-limão com letras gigantes. Análise de risco de crédito.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--c1:#ff4d7d;--c2:#00a3c4;--c3:#c98a00;--c4:#7c7cff}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#07071a;font:500 17px/1.5 Archivo,"Arial",sans-serif;overflow-x:clip}
+.blue{--bg:#2b2bff;--ink:#fff;--mut:#dcdcff;--line:#ffffff40}.night{--bg:#07071a;--ink:#fff;--mut:#a9a9c4;--line:#2a2a46}.white{--bg:#fff;--ink:#07071a;--mut:#5a5a70;--line:#e2e2ec}.lime{--bg:#d6ff3f;--ink:#07071a;--mut:#3f4520;--line:#b3d92b}
+.band{background:var(--bg);color:var(--ink);padding:clamp(56px,8vw,120px) max(4.5vw,18px)}.in{max-width:1400px;margin:auto}
+h1,h2,.x{font-stretch:125%;font-weight:900;letter-spacing:-.045em;line-height:1;margin:0;text-wrap:balance}h2{font-size:clamp(31px,5.3vw,76px);max-width:16ch}
+p{margin:20px 0 0;max-width:56ch}.mut{color:var(--mut);font-size:15px}
+button{font:600 16px/1 Archivo,Arial,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:inherit;cursor:pointer;transition:background .25s,color .25s,opacity .25s}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+svg{display:block;width:100%;touch-action:pan-y}svg text{font:600 14px Archivo,Arial,sans-serif;fill:var(--mut)}svg .b{font-weight:800;fill:var(--ink)}
+.plot{position:relative}.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.45;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:3}.tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+label{font-weight:700;display:flex;justify-content:space-between;gap:12px}output{font-weight:900;font-stretch:115%}output,.x,b{font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 4px no-repeat;cursor:grab}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--ink);border:6px solid var(--bg);box-shadow:0 0 0 4px var(--ink)}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:6px solid var(--bg);box-shadow:0 0 0 4px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{padding:0;position:relative;overflow:hidden}.hero .pad{padding:34px max(4.5vw,18px) 0;position:relative;z-index:1;pointer-events:none}.hero .pad>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;font-size:16px}.top h1{font:800 16px/1.5 Archivo,Arial,sans-serif;letter-spacing:0}
+#nv{display:block;font-size:min(16.6vw,300px);line-height:.86;white-space:nowrap;margin:clamp(22px,2.6vw,42px) 0 0 -.03em}
+#nd{font-size:clamp(18px,1.75vw,25px);line-height:1.3;max-width:24em;margin-top:clamp(20px,2.4vw,34px)}
+#per{margin:12px 0 0 -14px}#per button{font-size:15px;color:#fff}#per [aria-pressed=true]{background:#fff;color:#2b2bff}
+.mass{margin-top:-170px}#g1{height:clamp(420px,42vw,620px);overflow:hidden}.hero svg text{fill:#a9a9c4}.hero svg .b{fill:#fff}
+#met{position:absolute;left:calc(max(4.5vw,18px) - 14px);bottom:22px;z-index:2;color:#b9b9d2}#met [aria-pressed=true]{color:#d6ff3f;font-weight:800}#met button:hover{color:#fff}
+@media(max-width:999px){.mass{margin-top:-50px}#g1{height:500px}}@media(max-width:700px){.mass{margin-top:0}#g1{height:500px}#nv{font-size:16.2vw}#met{right:8px;bottom:8px;gap:0}#met button{font-size:15px;padding:0 12px}#met{left:6px}}
+</style>
+<header class="band blue hero"><div class="pad"><div class="top"><h1>Radar do crédito</h1><span>Banco Central, <span id="ate"></span></span></div>
+<strong id="nv" class="x">&nbsp;</strong><p id="nd"></p><div class="row" id="per" role="group" aria-label="Período"></div></div>
+<div class="plot mass"><svg id="g1" role="img" aria-label="Evolução mensal do indicador escolhido"></svg><div class="tip"></div></div>
+<div class="row" id="met" role="group" aria-label="Indicador"></div></header>
+
+<style>
+.dec{display:grid;grid-template-columns:73.3fr 26.7fr;gap:6px;margin-top:clamp(32px,4vw,60px)}.dec div{padding:clamp(14px,2vw,28px);min-height:clamp(170px,19vw,270px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;line-height:1.3}.dec b{font-size:clamp(23px,6vw,92px)}
+@media(max-width:700px){.dec{grid-template-columns:62fr 38fr}.dec{display:flex;flex-direction:column}.dec div{min-height:0}.dec div:first-child{min-height:220px}.dec div:last-child{min-height:80px}.dec b{font-size:44px}}
+</style>
+<section class="band night"><div class="in"><h2 id="dh"></h2>
+<p id="dp"></p>
+<div class="dec" id="dec"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:36px 64px;margin-top:clamp(30px,4vw,56px)}
+.md{display:block;width:100%;height:auto;text-align:left;padding:16px 0;border-radius:0;border-top:1px solid var(--line)}.md[aria-pressed=false]{opacity:.35}.md span{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px}.md span b{font-size:26px;font-weight:900;font-stretch:120%;letter-spacing:-.03em}.md i{display:block;height:10px;border-radius:0 4px 4px 0;margin:10px 0}.md small{font-size:15px;font-weight:500;color:var(--mut)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band night" style="padding-top:0"><div class="in"><h2 id="mh"></h2>
+<p>Comparação entre quatro linhas de crédito. Em crédito pessoal entra só o que não tem desconto em folha. Toque numa linha para ligar ou desligar.</p>
+<div class="two"><div class="plot"><svg id="g2" style="height:clamp(340px,34vw,470px)" role="img" aria-label="Inadimplência por modalidade"></svg><div class="tip"></div></div><div id="mods"></div></div>
+</div></section>
+
+<style>.big{font-size:clamp(84px,11.5vw,168px);color:#2b2bff;margin-left:-.04em}.key{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:15px;font-weight:700;margin-bottom:14px}.key i{display:inline-block;width:22px;height:5px;vertical-align:middle;margin-right:9px}#best{background:#2b2bff;color:#fff;padding:0 22px;min-height:50px;border-radius:25px;margin-top:10px}#best:hover{background:#07071a}</style>
+<section class="band white"><div class="in"><h2 id="sh"></h2>
+<p>Arraste para deslocar a Selic no tempo e veja as curvas se encaixarem. Quanto mais perto de 1, mais parecidos os movimentos.</p>
+<div class="two"><div><div class="key"><span><i style="background:#2b2bff"></i>Selic deslocada</span><span><i style="background:#f0245a"></i>Inadimplência no crédito livre</span></div><div class="plot"><svg id="g3" style="height:clamp(300px,30vw,420px)" role="img" aria-label="Variação em 12 meses da Selic e da inadimplência"></svg><div class="tip"></div></div><p class="mut">Variação em 12 meses de cada série, em desvios-padrão, para caberem na mesma escala.</p></div>
+<div><div class="big x" id="cor"></div><p style="margin:10px 0 26px">de correlação entre as duas curvas</p><label for="lg">Selic adiantada em <output id="lgo"></output></label><input type="range" id="lg" min="0" max="18" value="0">
+<button id="best">Encontrar o melhor encaixe</button>
+<p class="mut">Correlação não prova causa. <span id="sn"></span></p></div></div>
+</div></section>
+
+<style>.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px 72px;margin-top:clamp(24px,3vw,44px);align-items:end}.res{font-size:min(8.4vw,126px);white-space:nowrap;margin-left:-.03em}#pre{margin:14px 0 0 -4px}#pre [aria-pressed=true]{background:var(--ink);color:var(--bg)}.cmp div{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-weight:700}.cmp i{display:block;height:34px;transition:width .4s cubic-bezier(.2,.8,.2,1)}@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}.sim>:first-child{order:2}.res{font-size:15vw}}</style>
+<section class="band lime"><div class="in"><h2 id="ph"></h2>
+<p>Monte um cenário para os próximos 12 meses e veja quanto as famílias teriam em atraso. É uma conta de sensibilidade, não uma previsão.</p>
+<div class="sim"><div><label for="tx">Inadimplência <output id="txo"></output></label><input type="range" id="tx" min="2" max="12" step="0.1" value="6.1">
+<label for="cr" style="margin-top:14px">Crescimento da carteira <output id="cro"></output></label><input type="range" id="cr" min="-5" max="20" step="0.5" value="9">
+<div class="row" id="pre"></div></div>
+<div><div class="res x" id="res"></div><p id="dif" style="margin:16px 0 20px;font-size:20px"></p><div class="cmp"><div><span>Hoje</span><i id="b0" style="background:#2b2bff"></i></div><div><span>Cenário</span><i id="b1" style="background:#07071a"></i></div></div></div></div>
+</div></section>
+
+<style>.ft p{font-size:16px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 48px;margin:18px 0 26px}summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}.scroll{overflow-x:auto}a{color:inherit}</style>
+<footer class="band blue ft"><div class="in"><h2>Dados e método</h2><div class="cols">
+<p>Inadimplência é a fatia da carteira com alguma parcela atrasada há mais de 90 dias. O valor em reais é uma estimativa: saldo da carteira vezes taxa.</p>
+<p>Desde janeiro de 2025 vale a Resolução CMN 4.966, que deixa operações em atraso mais tempo na carteira antes da baixa a prejuízo. Parte da alta vem dessa mudança.</p>
+<p>Fonte: <a href="https://www3.bcb.gov.br/sgspub/">SGS do Banco Central</a>, séries 20541, 21084, 21112, 21113, 21114, 21121, 21129, 20740, 4189 e 29034. Autor: Ykaro Souza.</p></div>
+<details><summary>Ver a tabela dos últimos 13 meses</summary><div class="scroll"><table id="tb"></table></div></details>
+</div></footer>
+
+<script>
+fetch("data.json").then(q=>{if(!q.ok)throw 0;return q.json()}).then(D=>{
+const N=D.pf.length,$=i=>document.getElementById(i),M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mes=i=>M[i%12]+'/'+(2015+(i/12|0)),f=(v,d=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=1)=>(v>0?'+':v<0?'−':'')+f(Math.abs(v),d);
+D.reais=D.saldo.map((s,i)=>s*D.pf[i]/100);
+const pct=v=>f(v)+'%',bi=v=>'R$ '+f(v,0)+' bi',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// gráfico de linhas com transição suave entre estados
+function chart(id,cfg){
+ const svg=$(id),tip=svg.parentNode.querySelector('.tip');let cur=null,tgt=null,raf=0,hov=null;
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ function view(s){const vs=[];s.series.forEach(q=>{if(q.o)q.v.forEach((v,i)=>{if(v!=null&&i>=s.a&&i<=s.b)vs.push(v)})});
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(!vs.length){lo=0;hi=1}if(cfg.hero){const G=svg.getBoundingClientRect(),H=G.height,W=G.width,B=cfg.b(W),cut=$('per').getBoundingClientRect().bottom-G.top+16,fr=Math.min(1,1-(cut-22)/(H-22-B)),edge=s.a+(s.b-s.a)*Math.min(1,$('nd').getBoundingClientRect().right/(W-Math.max(26,W*.125))),q=s.series[0].v.filter((v,i)=>v!=null&&i>=s.a&&i<=edge);return{...s,lo:0,hi:Math.max(hi*1.03,Math.max(...q)/Math.max(.2,fr))}}
+  if(cfg.sym){hi=Math.max(hi,-lo)*1.1;lo=-hi}else if(lo<hi*.62){lo=0;hi*=1.1}else{const p=(hi-lo)*.15;lo-=p;hi+=p}
+  return{...s,lo,hi}}
+ function draw(){const s=cur,W=svg.clientWidth,H=svg.clientHeight,l=cfg.hero?0:2,r=cfg.hero?Math.max(26,W*.125):cfg.r||56,t=22,b=cfg.hero?cfg.b(W):30;if(!W)return;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const x=i=>l+(i-s.a)/(s.b-s.a)*(W-l-r),y=v=>H-b-(v-s.lo)/(s.hi-s.lo)*(H-t-b);
+  let h=`<clipPath id="${id}c"><rect x="0" y="0" width="${W-r+7}" height="${H}"/></clipPath>`;
+  const raw=(tgt.hi-tgt.lo)/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p).find(k=>k>=raw)||raw;
+  if(!cfg.hero)for(let v=Math.ceil(s.lo/st)*st;v<=s.hi;v+=st){const zero=cfg.sym&&Math.abs(v)<1e-9;h+=`<line x1="0" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${zero?'--mut':'--line'})"/>`;if(!cfg.noY)h+=`<text x="0" y="${y(v)-5}">${cfg.tick?cfg.tick(v,st):f(v,st<1?1:0)}</text>`}
+  let Y='';const yrs=(s.b-s.a)/12;let prev=-99;
+  for(let i=Math.ceil(s.a);i<=s.b;i++){const go=yrs<=1.6?i%2==0:i%12==0;if(go&&x(i)-prev>50&&x(i)<W-r-14&&!(cfg.hero&&x(i)<16)){prev=x(i)+(x(i)<16?20:0);Y+=`<text x="${x(i)}" y="${cfg.hero?H-b+26:H-6}" text-anchor="${x(i)<16?'start':'middle'}">${yrs<=1.6?M[i%12]:2015+i/12}</text>`}}
+  if(!cfg.hero)h+=Y;h+=`<g clip-path="url(#${id}c)">`;
+  s.series.forEach(q=>{if(q.o<.02)return;let d='',f0=null,l0=null;q.v.forEach((v,i)=>{if(v==null||i<s.a-1||i>s.b+1)return;d+=(d?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);f0??=i;l0=i});
+   if(cfg.hero)h+=`<path d="${d}L${x(l0)} ${H+1}L${x(f0)} ${H+1}Z" fill="#07071a"/>`;
+   h+=`<path d="${d}" fill="none" stroke="${q.c}" stroke-width="${cfg.hero?5:3}" stroke-linejoin="round" opacity="${q.o}"/>`});
+  h+='</g>';if(cfg.hero)h+=Y;
+  // rótulos na ponta, afastados entre si
+  const L=s.series.filter(q=>q.o>.5).map(q=>{let i=Math.floor(tgt.b);while(i>0&&q.v[i]==null)i--;return{q,i,v:q.v[i],y:y(q.v[i])}}).sort((a,b)=>a.y-b.y);
+  let py=-99;L.forEach(e=>{const ly=Math.max(e.y,py+18);py=ly;h+=`<circle cx="${x(e.i)}" cy="${e.y}" r="${cfg.hero?11:5}" fill="${e.q.c}" stroke="var(--bg)" stroke-width="${cfg.hero?0:2}"/>`;if(cfg.hero&&W>=1000)h+=`<text class="b" x="${x(e.i)+24}" y="${e.y+6}" style="font-size:18px">${mes(e.i)}</text>`;if(cfg.end)h+=`<text class="b" x="${x(e.i)+11}" y="${ly+5}">${cfg.end(e.v)}</text>`});
+  if(hov!=null){h+=`<line x1="${x(hov)}" x2="${x(hov)}" y1="${t-8}" y2="${H-b}" stroke="${cfg.hero?'#fff':'var(--ink)'}" opacity=".6"/>`;s.series.forEach(q=>{if(q.o>.5&&q.v[hov]!=null)h+=`<circle cx="${x(hov)}" cy="${y(q.v[hov])}" r="5.5" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`})}
+  svg.innerHTML=h;svg._x=x;svg._inv=px=>Math.round(Math.max(s.a,Math.min(s.b,s.a+(px-l)/(W-l-r)*(s.b-s.a))))}
+ function move(e){const R=svg.getBoundingClientRect(),i=svg._inv(e.clientX-R.left);hov=i;draw();
+  tip.innerHTML=`<b>${mes(i)}</b>`+cur.series.filter(q=>q.o>.5&&q.v[i]!=null).map(q=>`<br><i style="background:${q.c}"></i>${q.n} <b>${cfg.fmt(q.v[i],q)}</b>`).join('');
+  tip.style.opacity=1;const w=tip.offsetWidth,px=svg._x(i);tip.style.transform=`translate(${px+w+20>R.width?Math.max(0,px-w-14):px+14}px,8px)`}
+ svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>{hov=null;tip.style.opacity=0;draw()});
+ new ResizeObserver(()=>{if(cur){if(cfg.hero&&cur===tgt)cur=tgt=view(tgt);draw()}}).observe(svg);
+ return s=>{tgt=view(s);cancelAnimationFrame(raf);if(!cur||calm){cur=tgt;return draw()}
+  const from=cur,t0=performance.now();(function go(now){const k=Math.min(1,Math.max(0,(now-t0)/650)),e=1-(1-k)**4;
+   cur=k==1?tgt:{a:lerp(from.a,tgt.a,e),b:lerp(from.b,tgt.b,e),lo:lerp(from.lo,tgt.lo,e),hi:lerp(from.hi,tgt.hi,e),series:tgt.series.map((q,j)=>{const g=from.series[j];return{...q,o:lerp(g.o,q.o,e),v:q.v.map((v,i)=>v==null?null:g.v[i]==null?v:lerp(g.v[i],v,e))}})};
+   draw();if(k<1)raf=requestAnimationFrame(go)})(t0)}}
+
+// 1. indicador principal
+const pc2=v=>f(v,2)+'%';
+const MET=[['reais','Valor em atraso',bi,'É o que as famílias têm em operações com atraso acima de 90 dias.'],['pf','Inadimplência',pct,'É a fatia do crédito das famílias com atraso acima de 90 dias.'],['livre','Só crédito livre',pct,'É a inadimplência das famílias fora de linhas como habitação e crédito rural.'],['juros','Juros',pct,'É a taxa média ao ano que as famílias pagam no crédito livre.'],['selic','Selic',pc2,'É a taxa básica de juros efetiva, ao ano, na média do mês.'],['comp','Renda comprometida',pct,'É quanto da renda das famílias vai para pagar dívidas.']];
+const PER=[[13,'1 ano'],[37,'3 anos'],[61,'5 anos'],[N,'Desde 2015']];
+const S={m:0,p:3,off:[],lg:0,tx:+D.pf[N-1].toFixed(1),cr:Math.round((D.saldo[N-1]/D.saldo[N-13]-1)*200)/2};
+let fm=bi,nr=0;const g1=chart('g1',{hero:1,b:w=>w<700?196:w<1000?172:122,fmt:v=>fm(v)});
+function count(fn,to){cancelAnimationFrame(nr);const el=$('nv');el.textContent=fn(to);if(calm||document.hidden)return;const t0=performance.now();(function go(n){const k=Math.min(1,Math.max(0,(n-t0)/650));el.textContent=fn(to*(1-(1-k)**4*.6));if(k<1)nr=requestAnimationFrame(go)})(t0)}
+function one(){const[k,n,fn,tx]=MET[S.m];fm=fn;const v=D[k];let i=N-1;while(v[i]==null)i--;const a=v[i],b=v[i-12];
+ if(S.last!==k)count(fn,a);S.last=k;$('nd').textContent=tx+(k=='reais'?` ${a>b?'Cresceu':'Caiu'} ${f(Math.abs(a/b-1)*100,0)}% em um ano.`:` Um ano antes: ${fn(b)}.`)+(i<N-1?` Dado de ${mes(i)}.`:'');
+ $('met').innerHTML=MET.map((m,j)=>`<button data-j="${j}" aria-pressed="${j==S.m}">${m[1]}</button>`).join('');
+ $('per').innerHTML=PER.map((m,j)=>`<button data-j="${j}" aria-pressed="${j==S.p}">${m[1]}</button>`).join('');
+ g1({a:N-PER[S.p][0],b:N-1,series:[{n,c:'#d6ff3f',v,o:1}]})}
+const pick=(id,k)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sl=$(id).scrollLeft;S[k]=+b.dataset.j;one();$(id).scrollLeft=sl;$(id).children[S[k]].focus({preventScroll:true})});pick('met','m');pick('per','p');
+
+// 2. modalidades
+const MOD=[['pessoal','Crédito pessoal','--c1'],['cartao','Cartão de crédito','--c2'],['veiculos','Financiamento de veículos','--c3'],['cheque','Cheque especial','--c4']];
+const g2=chart('g2',{r:58,fmt:v=>f(v,2)+'%',end:pct,tick:v=>f(v,0)+'%'});
+function two(){const top=Math.max(...MOD.map(m=>D[m[0]][N-1]));g2({a:0,b:N-1,series:MOD.map(([k,n,c])=>({n,c:`var(${c})`,v:D[k],o:S.off.includes(k)?0:1}))});
+ $('mods').innerHTML=MOD.map(([k,n,c])=>{const v=D[k],a=v[N-1];return`<button class="md" data-k="${k}" aria-pressed="${!S.off.includes(k)}"><span>${n}<b>${pct(a)}</b></span><i style="width:${a/top*100}%;background:var(${c})"></i><small>${sg(a-v[N-13])} p.p. em 12 meses</small></button>`}).join('')}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=S.off.indexOf(k);if(i>=0)S.off.splice(i,1);else if(S.off.length<3)S.off.push(k);two();$('mods').querySelector(`[data-k=${k}]`).focus({preventScroll:true})});
+
+// 3. defasagem
+const d12=v=>v.map((x,i)=>i<12?null:x-v[i-12]),avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const z=v=>{const q=v.filter(x=>x!=null),m=avg(q),s=Math.sqrt(avg(q.map(x=>(x-m)**2)));return v.map(x=>x==null?null:(x-m)/s)};
+const zs=z(d12(D.selic.slice(0,N))),zl=z(d12(D.livre));
+const shift=L=>zs.map((_,i)=>i-L<12?null:zs[i-L]);
+function corr(L){const a=[],b=[];shift(L).forEach((v,i)=>{if(v!=null&&zl[i]!=null){a.push(v);b.push(zl[i])}});const p=avg(a),q=avg(b);let n=0,x=0,y=0;a.forEach((v,i)=>{n+=(v-p)*(b[i]-q);x+=(v-p)**2;y+=(b[i]-q)**2});return n/Math.sqrt(x*y)}
+const g3=chart('g3',{sym:1,noY:1,r:14,fmt:v=>sg(v)+' d.p.'});
+function three(){g3({a:12,b:N-1,series:[{n:'Selic',c:'#2b2bff',v:shift(S.lg),o:1},{n:'Inadimplência',c:'#f0245a',v:zl,o:1}]});$('lg').value=S.lg;$('lgo').textContent=S.lg+(S.lg==1?' mês':' meses');$('cor').textContent=f(corr(S.lg),2)}
+$('lg').addEventListener('input',e=>{S.lg=+e.target.value;three()});
+$('best').addEventListener('click',()=>{let b=0;for(let i=0;i<=18;i++)if(corr(i)>corr(b))b=i;const go=()=>{if(S.lg==b)return;S.lg+=Math.sign(b-S.lg);three();setTimeout(go,130)};go()});
+
+// 4. simulador
+const S0={tx:+D.pf[N-1].toFixed(1),cr:Math.round((D.saldo[N-1]/D.saldo[N-13]-1)*200)/2},H=D.saldo[N-1],R0=D.reais[N-1],PRE=[['Melhora',+(S0.tx-1).toFixed(1),S0.cr],['Tudo igual',S0.tx,S0.cr],['Piora',+(S0.tx+1).toFixed(1),S0.cr]];
+function four(){const v=H*(1+S.cr/100)*S.tx/100,d=v-R0;$('tx').value=S.tx;$('cr').value=S.cr;$('txo').textContent=pct(S.tx);$('cro').textContent=sg(S.cr)+'%';$('res').textContent=bi(v);
+ $('dif').textContent=(d>=0?'R$ '+f(d,0)+' bi a mais':'R$ '+f(-d,0)+' bi a menos')+' em atraso do que em '+mes(N-1);const m=Math.max(v,R0)*1.15;$('b0').style.width=R0/m*100+'%';$('b1').style.width=v/m*100+'%';
+ $('pre').innerHTML=PRE.map(([n,t,c],j)=>`<button data-j="${j}" aria-pressed="${S.tx==t&&S.cr==c}">${n}</button>`).join('')}
+for(const k of['tx','cr'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;four()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){[,S.tx,S.cr]=PRE[b.dataset.j];four();$('pre').children[b.dataset.j].focus()}});
+
+// textos calculados a partir dos dados
+{const a=D.saldo[N-1],b=D.saldo[N-13],p=D.pf[N-1],q=D.pf[N-13],tx=a*(p-q)/100,ca=(a-b)*q/100,t=tx+ca,dir=v=>v>=0?'subiu':'caiu';
+ $('ate').textContent='até '+mes(N-1);
+ $('dh').textContent=t<=0?'O valor em atraso diminuiu':tx>ca?'A culpa é da taxa, não do tamanho':'A carteira cresceu mais que o calote';
+ $('dp').textContent=`O valor em atraso ${dir(t)} R$ ${f(Math.abs(t),0)} bilhões em 12 meses.`+(tx>0&&ca>0?` ${f(tx/t*100,0)}% disso vem de uma fatia maior da carteira em atraso.`:'');
+ const w=Math.max(.2,Math.min(.8,Math.abs(tx)/(Math.abs(tx)+Math.abs(ca)))),v=x=>(x<0?'−':'')+'R$ '+f(Math.abs(x),0)+' bi',sm='style="font-size:clamp(23px,3vw,44px)"';
+ $('dec').style.gridTemplateColumns=`${w}fr ${1-w}fr`;
+ $('dec').innerHTML=`<div style="background:#d6ff3f;color:#07071a"><b class="x" ${w<.5?sm:''}>${v(tx)}</b><span>efeito da taxa, que foi de ${f(q,2)}% para ${f(p,2)}%</span></div><div style="background:#2b2bff"><b class="x" ${w<.5?'':sm}>${v(ca)}</b><span>efeito do tamanho da carteira</span></div>`;
+ const up=MOD.map(m=>[m[1],D[m[0]][N-1]-D[m[0]][N-13]]).sort((x,y)=>y[1]-x[1])[0];
+ $('mh').textContent=up[1]>0?up[0]+' lidera a piora':'As quatro linhas melhoraram';
+ let L=0;for(let i=1;i<=18;i++)if(corr(i)>corr(L))L=i;
+ $('sh').textContent=corr(L)>.6&&L>1?`A Selic se move uns ${L} meses antes`:'A Selic antecipa o calote?';
+ const s6=D.selic[N-1]-D.selic[N-7],l6=D.livre[N-1]-D.livre[N-7];
+ $('sn').textContent=`Nos últimos 6 meses, a Selic ${dir(s6)} ${f(Math.abs(s6),2)} p.p. e a inadimplência ${dir(l6)} ${f(Math.abs(l6),2)} p.p.`;
+ $('ph').textContent=`Cada ponto vale R$ ${f(a/100,0)} bilhões`}
+const T=[['Em atraso (R$ bi)','reais',0],['Famílias %','pf',2],['Livre %','livre',2],['Cartão %','cartao',2],['Pessoal %','pessoal',2],['Veículos %','veiculos',2],['Cheque %','cheque',2],['Juros %','juros',2],['Selic %','selic',2]];
+$('tb').innerHTML='<thead><tr><th>Mês</th>'+T.map(t=>`<th>${t[0]}</th>`).join('')+'</tr></thead><tbody>'+Array.from({length:13},(_,j)=>N-1-j).map(i=>`<tr><td>${mes(i)}</td>`+T.map(t=>`<td>${f(D[t[1]][i],t[2])}</td>`).join('')+'</tr>').join('')+'</tbody>';
+
+one();two();three();four();
+}).catch(()=>{document.getElementById('nd').textContent='Não consegui carregar os dados. Recarregue a página.'});
+</script></body></html>
